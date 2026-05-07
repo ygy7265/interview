@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>면접 카테고리 선택</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b0c10;
+      --panel: #0f1320;
+      --panel-2: rgba(22,26,32,0.7);
+      --text: #e6e6e6;
+      --muted: #9aa3af;
+      --accent: #6c5ce7;
+      --accent-2: #22c55e;
+      --border: #2b3440;
+
+      --ring: 0 0 0 3px rgba(108,92,231,0.35);
+      --shadow-soft: 0 10px 30px rgba(0,0,0,0.35);
+      --glow: 0 0 0 1px rgba(108,92,231,0.35), 0 8px 30px rgba(108,92,231,0.25);
+      --grad-1: radial-gradient(800px 800px at 0% -10%, rgba(108,92,231,0.25), transparent 50%),
+      radial-gradient(600px 600px at 100% 110%, rgba(34,197,94,0.18), transparent 50%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      background-image: var(--grad-1);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Apple SD Gothic Neo, Noto Sans KR, sans-serif;
+      min-height: 100%;
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 48px 18px 64px;
+      position: relative;
+    }
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.2);
+    }
+    h1::after {
+      content: "";
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #8f7bff);
+      box-shadow: var(--glow);
+    }
+    .muted { color: var(--muted); font-size: 14.5px; }
+    .panel {
+      background: var(--panel-2);
+      border: 1px solid rgba(66,76,92,0.35);
+      backdrop-filter: saturate(140%) blur(10px);
+      box-shadow: var(--shadow-soft);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .tile {
+      position: relative;
+      border: 1px solid rgba(66,76,92,0.5);
+      background: linear-gradient(180deg, rgba(28,34,46,0.85), rgba(18,22,30,0.85));
+      padding: 16px 16px;
+      border-radius: 14px;
+      cursor: pointer; user-select: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+      overflow: hidden;
+    }
+    .tile::before {
+      content: "";
+      position: absolute; inset: -1px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(108,92,231,0.25), rgba(34,197,94,0.15));
+      opacity: 0; transition: opacity .2s ease;
+      pointer-events: none;
+    }
+    .tile:hover {
+      border-color: rgba(108,92,231,0.55);
+      transform: translateY(-2px);
+      box-shadow: var(--glow);
+    }
+    .tile:hover::before { opacity: .35; }
+    .tile:active { transform: translateY(0); }
+    .badge {
+      font-size: 11px; color: #cfe0ff;
+      background: linear-gradient(180deg, #1b2540, #131c33);
+      border: 1px solid #293a6b;
+      border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+    }
+    .tile span:first-child {
+      font-weight: 600;
+      letter-spacing: 0.1px;
+    }
+    .footer-hint {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12.5px;
+      text-align: right;
+      opacity: .9;
+    }
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #0f172a; border: 1px solid #243a6b; color: #dbeafe;
+      padding: 1px 6px; border-radius: 6px; font-size: 12px;
+    }
+    .halo {
+      position: absolute;
+      width: 220px; height: 220px; border-radius: 50%;
+      filter: blur(60px); opacity: .35; pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(108,92,231,0.35), transparent 60%);
+      top: -60px; right: -40px;
+      transform: rotate(15deg);
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="halo" aria-hidden="true"></div>
+  <header>
+    <h1>면접 카테고리 선택</h1>
+    <div class="muted">원하는 카테고리를 선택하면 해당 문제만 보여드립니다.</div>
+  </header>
+
+  <section class="panel">
+    <section class="grid" id="grid"></section>
+  </section>
+
+  <div class="footer-hint">
+    팁: 카테고리 클릭 후 인터뷰 화면에서 <span class="kbd">←</span> <span class="kbd">→</span> 방향키로 빠르게 이동하세요.
+  </div>
+</main>
+
+<script>
+  (function(){
+    const CATS = [
+      { key: 'algorithms', label: '자료구조 · 알고리즘' },
+      { key: 'os', label: '운영체제' },
+      { key: 'network', label: '네트워크' },
+      { key: 'java', label: 'Java' },
+      { key: 'spring', label: 'Spring Core' },
+      { key: 'spring-jpa', label: 'Spring Data JPA' },
+      { key: 'spring-security', label: 'Spring Security' },
+      { key: 'spring-cloud', label: 'Spring Cloud' },
+      { key: 'r2dbc-reactive-redis', label: 'Reactive Stack (R2DBC · Redis)' },
+      { key: 'db', label: '데이터베이스' },
+      { key: 'message-broker', label: '메시지 브로커' },
+      { key: 'redis', label: 'Redis' },
+      { key: 'dev-ops', label: 'DevOps' },
+      { key: 'webflux-reactive', label: 'WebFlux · Reactive' },
+      { key: 'system-design', label: '시스템 설계' },
+      { key: 'testing', label: '테스트 · 품질' },
+      { key: 'personality', label: '인성 · 컬처핏' },
+      { key: 'company-carry', label: '커리어 임팩트 · 프로젝트' },
+      { key: 'company', label: '지원 회사 · 도메인' }
+    ];
+
+    const grid = document.getElementById('grid');
+
+    function renderGrid() {
+      grid.innerHTML = '';
+      CATS.forEach(cat => {
+        const div = document.createElement('div');
+        div.className = 'tile';
+        div.dataset.key = cat.key;
+        div.innerHTML = `<span>${cat.label}</span><span class="badge">${cat.key}</span>`;
+        div.addEventListener('click', () => {
+          window.location.href = './interview.html?cat=' + encodeURIComponent(cat.key);
+        });
+        grid.appendChild(div);
+      });
+    }
+
+    renderGrid();
+  })();
+</script>
+</body>
+</html>

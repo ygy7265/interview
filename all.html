@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>면접 전 항목 전체 보기</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b0c10;
+      --panel: #0f1320;
+      --panel-2: rgba(22,26,32,0.7);
+      --text: #e6e6e6;
+      --muted: #9aa3af;
+      --accent: #6c5ce7;
+      --accent-2: #22c55e;
+      --border: #2b3440;
+      --ring: 0 0 0 3px rgba(108,92,231,0.35);
+      --shadow-soft: 0 10px 30px rgba(0,0,0,0.35);
+      --glow: 0 0 0 1px rgba(108,92,231,0.35), 0 8px 30px rgba(108,92,231,0.25);
+      --grad-1: radial-gradient(900px 900px at 10% -20%, rgba(108,92,231,0.25), transparent 55%),
+                radial-gradient(600px 600px at 110% 120%, rgba(34,197,94,0.18), transparent 55%);
+      --tone-1: rgba(28,34,46,0.85);
+      --tone-2: rgba(18,22,30,0.85);
+      --tone-3: rgba(20,26,38,0.7);
+      --tone-4: rgba(18,24,36,0.7);
+      --guide: #26324a;
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Apple SD Gothic Neo, Noto Sans KR, sans-serif;
+      background: var(--bg);
+      background-image: var(--grad-1);
+      color: var(--text);
+      min-height: 100%;
+      font-size: 16.5px;
+      line-height: 1.55;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 56px 18px 72px; }
+    header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    h1 { font-size: 26px; margin: 0 0 2px 0; letter-spacing: .2px; display: flex; align-items: center; gap: 10px; }
+    h1::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: linear-gradient(135deg, var(--accent), #8f7bff); box-shadow: var(--glow); }
+    .toolbar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--panel-2); border: 1px solid rgba(66,76,92,0.35); padding: 12px 14px; border-radius: 14px; box-shadow: var(--shadow-soft);
+    }
+    button, .link-btn {
+      border: 1px solid rgba(66,76,92,0.5);
+      background: linear-gradient(180deg, var(--tone-1), var(--tone-2));
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease, color .16s ease;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    button:hover, .link-btn:hover { border-color: rgba(108,92,231,0.55); box-shadow: var(--glow); transform: translateY(-1px); }
+    button:active, .link-btn:active { transform: translateY(0); }
+    button.primary { background: linear-gradient(135deg, #6c5ce7, #8f7bff); border-color: transparent; color: #0b0c10; font-weight: 700; }
+    button.success { background: linear-gradient(135deg, #1d293a, #152033); border-color: #243a6b; }
+    button.ghost { background: transparent; }
+    button:focus-visible, .link-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    /* 섹션(카테고리) 카드 간격/톤 강화 */
+    .section {
+      background: var(--panel-2);
+      border: 1px solid rgba(66,76,92,0.45);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 22px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: saturate(140%) blur(10px);
+    }
+    .sec-head {
+      display: flex; align-items: center; gap: 10px; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: .2px;
+    }
+    .badge {
+      font-size: 12px; color: #cfe0ff;
+      background: linear-gradient(180deg, #1b2540, #131c33);
+      border: 1px solid #293a6b;
+      border-radius: 999px; padding: 4px 10px; white-space: nowrap;
+    }
+
+    /* 토글 버튼 더 큼/대조도 */
+    .toggle-btn {
+      border: 1px solid rgba(66,76,92,0.6);
+      background: linear-gradient(180deg, var(--tone-1), var(--tone-2));
+      color: #e7ecff;
+      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease, color .16s ease;
+    }
+    .toggle-btn:hover { border-color: rgba(108,92,231,0.65); box-shadow: var(--glow); transform: translateY(-1px); }
+
+    /* 메인 질문 카드 */
+    .list { margin: 8px 0 0 0; }
+    .qa {
+      border: 1px solid rgba(66,76,92,0.4);
+      border-radius: 14px;
+      padding: 14px 14px;
+      margin-top: 12px;
+      background: var(--tone-3);
+      transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+    }
+    /* 지브라 효과로 질문 간 시각 분리 강화 */
+    .list > .qa:nth-child(even) { background: rgba(23,29,43,0.72); }
+    .qa:hover { border-color: rgba(108,92,231,0.5); box-shadow: 0 0 0 1px rgba(108,92,231,0.15) inset; }
+
+    .qa-head {
+      display: flex; align-items: center; gap: 10px; justify-content: space-between;
+      cursor: pointer; /* 클릭 가능 표시 */
+      user-select: none;
+      border-radius: 10px;
+      outline: none;
+      padding: 2px 4px;
+      transition: background .16s ease, box-shadow .16s ease;
+    }
+    .qa-head:hover { background: rgba(108,92,231,0.08); }
+    .qa-head:focus-visible { box-shadow: var(--ring); }
+
+    .q {
+      font-weight: 800; letter-spacing: .15px;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    /* 정답 패널: 대비/여백 상향 */
+    .a {
+      margin-top: 10px; padding: 14px;
+      border-radius: 12px;
+      background: #0f1420;
+      border: 1px solid #2b3b5c;
+      color: #dfe8ff;
+      white-space: pre-wrap;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    /* 꼬리질문: 들여쓰기 가이드와 톤 차이 */
+    .fu {
+      margin-top: 12px;
+      border-left: 3px solid var(--guide);
+      padding-left: 12px;
+    }
+    .fu .qa { background: var(--tone-4); }
+    .fu .qa + .qa { margin-top: 10px; }
+    .fu .fu { border-left-color: #314062; }
+    .fu .fu .fu { border-left-color: #3a4b74; }
+
+    .muted { color: var(--muted); font-size: 13px; }
+    .legend { color: var(--muted); font-size: 12.5px; margin-top: 10px; text-align: right; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>전체 보기</h1>
+      <div class="toolbar">
+        <a class="link-btn" href="./index.html" title="카테고리 선택으로 돌아가기">카테고리 선택</a>
+        <button id="expandAll">모두 펼치기</button>
+        <button id="collapseAll">모두 접기</button>
+        <button id="reloadBtn" class="ghost">새로고침</button>
+      </div>
+    </header>
+
+    <section id="container" aria-live="polite">
+      <div class="muted">데이터를 불러오는 중…</div>
+    </section>
+
+    <div class="legend">힌트: 각 섹션/질문/꼬리질문 우측의 토글 버튼으로 펼치고 접을 수 있습니다.</div>
+  </main>
+
+  <script>
+    (function(){
+      const $ = (sel, el = document) => el.querySelector(sel);
+      const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+
+      // all.html에서 로드할 카테고리 목록
+      const CATS = [
+        { key: 'algorithms', label: '자료구조 · 알고리즘' },
+        { key: 'os', label: '운영체제' },
+        { key: 'network', label: '네트워크' },
+        { key: 'java', label: 'Java' },
+        { key: 'spring', label: 'Spring Core' },
+        { key: 'spring-jpa', label: 'Spring Data JPA' },
+        { key: 'spring-security', label: 'Spring Security' },
+        { key: 'spring-cloud', label: 'Spring Cloud' },
+        { key: 'r2dbc-reactive-redis', label: 'Reactive Stack (R2DBC · Redis)' },
+        { key: 'db', label: '데이터베이스' },
+        { key: 'message-broker', label: '메시지 브로커' },
+        { key: 'redis', label: 'Redis' },
+        { key: 'dev-ops', label: 'DevOps' },
+        { key: 'webflux-reactive', label: 'WebFlux · Reactive' },
+        { key: 'system-design', label: '시스템 설계' },
+        { key: 'testing', label: '테스트 · 품질' },
+        { key: 'personality', label: '인성 · 컬처핏' },
+        { key: 'company-carry', label: '커리어 임팩트 · 프로젝트' },
+        { key: 'company', label: '지원 회사 · 도메인' }
+      ];
+
+      function buildDataUrlFromKey(catKey) {
+        const fileName = `${catKey}.json`;
+        const baseUrl = new URL('./data/' + fileName, window.location.href);
+        const cacheBust = (window.APP_VERSION || Date.now()).toString();
+        baseUrl.searchParams.set('v', cacheBust);
+        return baseUrl.toString();
+      }
+
+      function toggleButton(labelShow = '펼치기', labelHide = '접기', initiallyOpen = false) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toggle-btn';
+        btn.textContent = initiallyOpen ? labelHide : labelShow;
+        btn._open = initiallyOpen;
+        btn.setOpen = (open) => {
+          btn._open = open;
+          btn.textContent = open ? labelHide : labelShow;
+        };
+        btn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          btn.setOpen(!btn._open);
+          btn.dispatchEvent(new CustomEvent('toggle-change', { bubbles: true, detail: { open: btn._open }}));
+        });
+        return btn;
+      }
+
+      function renderAnswer(text = '') {
+        const a = document.createElement('div');
+        a.className = 'a';
+        a.textContent = text || '(답변이 없습니다)';
+        return a;
+      }
+
+      // 꼬리질문 재귀 렌더링
+      function renderFollowUps(fups = []) {
+        const wrap = document.createElement('div');
+        wrap.className = 'fu';
+        fups.forEach(fu => {
+          const qa = document.createElement('div');
+          qa.className = 'qa';
+
+          const head = document.createElement('div');
+          head.className = 'qa-head';
+          head.setAttribute('role', 'button');
+          head.setAttribute('tabindex', '0');
+
+          const q = document.createElement('div');
+          q.className = 'q';
+          q.textContent = fu.question || '(질문 없음)';
+
+          const tgl = toggleButton('펼치기', '접기', false);
+          const body = document.createElement('div');
+          body.style.display = 'none';
+
+          const ans = renderAnswer(fu.answer || '');
+          body.appendChild(ans);
+
+          if (Array.isArray(fu.followUps) && fu.followUps.length) {
+            body.appendChild(renderFollowUps(fu.followUps));
+          }
+
+          // 버튼과 헤더 클릭/키보드로 동일 토글
+          tgl.addEventListener('toggle-change', (e) => {
+            body.style.display = e.detail.open ? '' : 'none';
+          });
+          head.addEventListener('click', () => { tgl.click(); });
+          head.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tgl.click(); }
+          });
+
+          head.appendChild(q);
+          head.appendChild(tgl);
+          qa.appendChild(head);
+          qa.appendChild(body);
+
+          wrap.appendChild(qa);
+        });
+        return wrap;
+      }
+
+      // 메인 질문 렌더링 (토글)
+      function renderMainItem(item) {
+        const qa = document.createElement('div');
+        qa.className = 'qa';
+
+        const head = document.createElement('div');
+        head.className = 'qa-head';
+        head.setAttribute('role', 'button');
+        head.setAttribute('tabindex', '0');
+
+        const q = document.createElement('div');
+        q.className = 'q';
+        q.textContent = item.question || '(질문 없음)';
+
+        const tgl = toggleButton('펼치기', '접기', false);
+
+        head.appendChild(q);
+        head.appendChild(tgl);
+        qa.appendChild(head);
+
+        const body = document.createElement('div');
+        body.style.display = 'none';
+
+        const ans = renderAnswer(item.answer || '');
+        body.appendChild(ans);
+
+        if (Array.isArray(item.followUps) && item.followUps.length) {
+          body.appendChild(renderFollowUps(item.followUps));
+        }
+
+        // 버튼과 헤더 클릭/키보드로 동일 토글
+        tgl.addEventListener('toggle-change', (e) => {
+          body.style.display = e.detail.open ? '' : 'none';
+        });
+        head.addEventListener('click', () => { tgl.click(); });
+        head.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tgl.click(); }
+        });
+
+        qa.appendChild(body);
+        return qa;
+      }
+
+      // 카테고리 섹션 렌더링 (토글)
+      function renderCategorySection(meta) {
+        const sec = document.createElement('section');
+        sec.className = 'section';
+
+        const head = document.createElement('div');
+        head.className = 'sec-head';
+
+        const left = document.createElement('div');
+        left.className = 'sec-title';
+        const title = document.createElement('span');
+        title.textContent = meta.category || meta.label || '(카테고리)';
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        const count = Array.isArray(meta.items) ? meta.items.length : 0;
+        badge.textContent = `문항 ${count}`;
+        left.appendChild(title);
+        left.appendChild(badge);
+
+        const right = document.createElement('div');
+        const tgl = toggleButton('파트 펼치기', '파트 접기', false);
+        right.appendChild(tgl);
+
+        head.appendChild(left);
+        head.appendChild(right);
+        sec.appendChild(head);
+
+        const list = document.createElement('div');
+        list.className = 'list';
+        list.style.display = 'none';
+
+        (meta.items || []).forEach(it => list.appendChild(renderMainItem(it)));
+        sec.appendChild(list);
+
+        tgl.addEventListener('toggle-change', (e) => {
+          list.style.display = e.detail.open ? '' : 'none';
+        });
+
+        return sec;
+      }
+
+      async function loadAll() {
+        const container = $('#container');
+        container.innerHTML = '<div class="muted">데이터를 불러오는 중…</div>';
+
+        try {
+          const urls = CATS.map(c => ({ key: c.key, label: c.label, url: buildDataUrlFromKey(c.key) }));
+          const results = await Promise.all(urls.map(async u => {
+            try {
+              const res = await fetch(u.url, { cache: 'no-store' });
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const json = await res.json();
+              return {
+                key: u.key,
+                label: u.label,
+                category: json?.category || u.label,
+                source: json?.source || '',
+                items: Array.isArray(json?.items) ? json.items : [],
+                ok: true
+              };
+            } catch (e) {
+              console.error('로드 실패:', u.url, e);
+              return { key: u.key, label: u.label, category: u.label, source: '', items: [], ok: false, error: String(e) };
+            }
+          }));
+
+          container.innerHTML = '';
+          results.forEach(meta => {
+            const sec = renderCategorySection(meta);
+            if (meta.ok === false) {
+              const warn = document.createElement('div');
+              warn.className = 'muted';
+              warn.style.marginTop = '6px';
+              warn.textContent = '이 파트는 로드되지 않았습니다(파일 확인 필요).';
+              sec.appendChild(warn);
+            }
+            container.appendChild(sec);
+          });
+
+          // 모두 펼치기/접기
+          $('#expandAll').onclick = () => {
+            $$('.section .toggle-btn').forEach((b) => {
+              if (b.textContent.includes('펼치기')) b.click();
+            });
+          };
+          $('#collapseAll').onclick = () => {
+            $$('.section .toggle-btn').forEach((b) => {
+              if (b.textContent.includes('접기')) b.click();
+            });
+          };
+          $('#reloadBtn').onclick = () => loadAll();
+
+        } catch (e) {
+          console.error(e);
+          container.innerHTML = '<div class="muted">전체 데이터를 불러오는 데 실패했습니다. 경로와 서버 구성을 확인해 주세요.</div>';
+        }
+      }
+
+      loadAll();
+    })();
+  </script>
+</body>
+</html>

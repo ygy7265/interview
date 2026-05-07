@@ -1,0 +1,112 @@
+{
+  "category": "Message Broker",
+  "source": "면접 정리",
+  "items": [
+    {
+      "question": "RabbitMQ는 무엇인가요?",
+      "answer": "RabbitMQ는 메시지 브로커로, 서비스 간 메시지를 비동기적으로 전달하기 위해 사용하는 메시지 큐 시스템입니다.",
+      "followUps": [
+        {
+          "question": "RabbitMQ 아키텍처를 설명해주세요.",
+          "answer": "Producer가 메시지를 보내면 Exchange가 이를 적절한 Queue로 라우팅하고, Consumer가 Queue에서 메시지를 가져가 처리하는 구조입니다."
+        },
+        {
+          "question": "Exchange의 역할은 무엇인가요?",
+          "answer": "Producer가 보낸 메시지를 어떤 Queue로 전달할지 결정하는 라우팅 역할을 합니다."
+        },
+        {
+          "question": "Exchange 종류는 무엇이 있나요?",
+          "answer": "대표적으로 Direct, Topic, Fanout, Headers Exchange가 있습니다.",
+          "followUps": [
+            {
+              "question": "Direct Exchange란 무엇인가요?",
+              "answer": "Routing Key가 정확히 일치하는 Queue로 메시지를 전달하는 방식입니다."
+            },
+            {
+              "question": "Topic Exchange란 무엇인가요?",
+              "answer": "Routing Key 패턴을 기준으로 메시지를 전달하는 방식입니다."
+            },
+            {
+              "question": "Fanout Exchange란 무엇인가요?",
+              "answer": "Routing Key와 상관없이 Exchange에 연결된 모든 Queue로 메시지를 전달하는 방식입니다."
+            },
+            {
+              "question": "Headers Exchange란 무엇인가요?",
+              "answer": "메시지의 Header 값을 기준으로 라우팅하는 방식입니다."
+            }
+          ]
+        },
+        {
+          "question": "ACK(메시지 확인 응답)란 무엇인가요?",
+          "answer": "Consumer가 메시지를 정상적으로 처리했다는 것을 브로커에 알려주는 응답입니다."
+        },
+        {
+          "question": "ACK를 보내지 않으면 어떻게 되나요?",
+          "answer": "RabbitMQ는 메시지가 정상 처리되지 않았다고 보고, 다시 Queue에 넣어서 재처리될 수 있게 합니다.",
+          "followUps": [
+            {
+              "question": "그럼 메시지가 중복 처리될 수도 있지 않나요?",
+              "answer": "그럴 수 있습니다. 그래서 실무에서는 메시지 고유 ID를 저장해서 중복 처리 여부를 체크하는 방식이 필요합니다."
+            }
+          ]
+        },
+        {
+          "question": "DLQ(Dead Letter Queue, 실패 메시지 큐)란 무엇인가요?",
+          "answer": "정상적으로 처리되지 못한 메시지를 따로 보관하는 큐입니다. 실패 메시지를 재처리하거나 원인 분석할 때 사용합니다."
+        },
+        {
+          "question": "RabbitMQ에서 메시지 유실을 방지하려면 어떻게 해야 하나요?",
+          "answer": "보통 ACK를 사용해 처리 여부를 확인하고, Durable Queue와 Persistent Message 설정을 통해 메시지를 디스크에 저장하도록 구성합니다."
+        },
+        {
+          "question": "RabbitMQ에서 메시지 순서는 보장되나요?",
+          "answer": "기본적으로 Queue 단위에서는 순서를 기대할 수 있지만, Consumer가 여러 개면 실제 처리 순서는 달라질 수 있습니다."
+        },
+        {
+          "question": "RabbitMQ Prefetch Count란 무엇인가요?",
+          "answer": "Consumer가 한 번에 가져올 수 있는 메시지 개수를 제한하는 설정입니다. 특정 Consumer에 메시지가 몰리지 않게 하고 처리 균형을 맞출 때 사용합니다."
+        },
+        {
+          "question": "RabbitMQ 성능 병목은 어디서 자주 발생하나요?",
+          "answer": "보통 Producer가 메시지를 넣는 속도보다 Consumer가 처리하는 속도가 느릴 때 병목이 생깁니다."
+        },
+        {
+          "question": "RabbitMQ에서 Backpressure 문제는 어떻게 해결하나요?",
+          "answer": "Consumer를 늘리거나 Prefetch Count를 조정해서 처리 효율을 높이고, 필요하면 Queue를 분산하거나 Producer 속도를 조절하는 방식으로 대응할 수 있습니다."
+        },
+        {
+          "question": "RabbitMQ Cluster란 무엇인가요?",
+          "answer": "여러 RabbitMQ 노드를 하나처럼 묶어서 사용하는 구조입니다. 가용성을 높이고 트래픽을 분산할 수 있습니다."
+        },
+        {
+          "question": "RabbitMQ Mirror Queue란 무엇인가요?",
+          "answer": "Queue 데이터를 여러 RabbitMQ 노드에 복제해 두는 방식입니다. 특정 노드 장애 시에도 다른 노드에서 계속 처리할 수 있게 합니다."
+        },
+        {
+          "question": "RabbitMQ에서 메시지를 지연 처리하려면 어떻게 하나요?",
+          "answer": "메시지 TTL과 DLQ를 조합해서 일정 시간이 지난 뒤 메시지가 다른 큐로 이동하도록 구성하는 방식으로 구현할 수 있습니다."
+        }
+      ]
+    },
+    {
+      "question": "메시지 브로커를 사용하는 이유는 무엇인가요?",
+      "answer": "서비스 간 직접 호출 대신 중간에 브로커를 둬서 결합도를 낮추고, 비동기 처리와 트래픽 완충, 장애 격리를 하기 위해 사용합니다.",
+      "followUps": [
+        {
+          "question": "메시지 큐가 없으면 어떤 문제가 생기나요?",
+          "answer": "한쪽 서비스가 느려지거나 장애가 나면 다른 서비스도 바로 영향을 받을 수 있고, 순간 트래픽 증가를 흡수하기도 어려워집니다."
+        }
+      ]
+    },
+    {
+      "question": "RabbitMQ와 Kafka 차이는 무엇인가요?",
+      "answer": "Kafka는 대용량 이벤트 스트리밍과 로그 저장에 강하고, RabbitMQ는 작업 큐 기반으로 메시지를 안정적으로 전달하고 소비 제어하기에 더 적합합니다.",
+      "followUps": [
+        {
+          "question": "Kafka 대신 RabbitMQ를 선택한 이유는 무엇인가요?",
+          "answer": "대용량 로그 스트리밍보다 메시지 단위의 안정적인 전달, ACK 처리, 재시도, DLQ 같은 운영 제어가 더 중요했기 때문에 RabbitMQ가 더 잘 맞았습니다."
+        }
+      ]
+    }
+  ]
+}
